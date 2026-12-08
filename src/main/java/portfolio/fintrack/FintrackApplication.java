@@ -1,4 +1,4 @@
-package portifolio.fintrack;
+package portfolio.fintrack;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
