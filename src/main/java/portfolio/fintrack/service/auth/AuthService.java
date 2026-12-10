@@ -29,7 +29,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
-    @Transactional
+    @Transactional(readOnly = true)
     public AuthResponse register(RegisterRequest request){
         if(userRepository.existsByEmail(request.email())){
             throw new BusinessException("Email ja cadastrado");

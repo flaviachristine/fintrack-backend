@@ -14,7 +14,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/transactions")
+@RequestMapping("/api/transactions")
 @RequiredArgsConstructor
 public class TransactionController {
 

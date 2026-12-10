@@ -11,7 +11,7 @@ import portfolio.fintrack.dto.auth.RegisterRequest;
 import portfolio.fintrack.service.auth.AuthService;
 
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService service;

@@ -11,7 +11,7 @@ import portfolio.fintrack.service.category.CategoryService;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/categories")
+@RequestMapping("/api/categories")
 @RequiredArgsConstructor
 public class CategoryController {
     private final CategoryService service;

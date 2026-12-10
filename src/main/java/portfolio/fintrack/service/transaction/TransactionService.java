@@ -1,9 +1,10 @@
 package portfolio.fintrack.service.transaction;
 
-import jakarta.transaction.Transactional;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import portfolio.fintrack.dto.category.CategoryResponse;
 import portfolio.fintrack.dto.transaction.TransactionRequest;
 import portfolio.fintrack.dto.transaction.TransactionResponse;
@@ -39,7 +40,7 @@ public class TransactionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Transação não encontrada: " + user));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<TransactionResponse> findAll(YearMonth month){
         User user = authenticatedUserService.getCurrentUser();
 
