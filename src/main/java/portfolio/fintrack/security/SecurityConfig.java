@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -14,51 +15,73 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.beans.factory.annotation.Value;
 
-@Configuration          // classe de configuração: os métodos com @Bean criam objetos que o Spring gerencia
+import java.util.List;
+
+@Configuration          // classe de configuração
 @EnableWebSecurity      // liga a configuração de segurança personalizada
-@RequiredArgsConstructor // Lombok cria um construtor com os campos "final" → o Spring injeta o repository
+@RequiredArgsConstructor // lombok cria um construtor com os campos final
 public class SecurityConfig {
 
-    private final JwtAuthFilter jwtAuthFilter;   // o filtro que você cria em seguida
+    private final JwtAuthFilter jwtAuthFilter;
 
-    // As regras de segurança da API
+    //regras de segurança da API
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // CSRF protege formulários com sessão/cookie; com JWT no cabeçalho não é necessário
+                // CSRF protege formulários com sessão/cookie
                 .csrf(csrf -> csrf.disable())
 
-                // Stateless: o servidor não guarda sessão, cada requisição se identifica pelo token
+                .cors(Customizer.withDefaults())
+
+                // servidor não guarda sessão, cada requisição se identifica pelo token
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // Quem pode acessar o quê
+                // quem pode acessar o quê
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()                                        // cadastro e login: livre
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/auth/**", "/error").permitAll()
-                        .anyRequest().authenticated()                                                       // todo o resto: precisa de token
+                        .anyRequest().authenticated()
                 )
 
-                // Sem token (ou token inválido) → responde 401 em vez do 403 padrão
+                // sem token responde 401 em vez do 403 padrão
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
 
-                // Coloca o nosso filtro JWT antes do filtro de login padrão do Spring
+                // coloca o  filtro JWT antes do filtro de login padrão do Spring
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    // Criptografa e confere senhas com BCrypt (usado no cadastro e no login)
+    // criptografa e confere senhas com BCrypt
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // O "conferidor de login": usa o seu UserDetailsServiceImpl + o PasswordEncoder acima automaticamente
+    // usa o UserDetailsServiceImpl com o PasswordEncoder acima automaticamente
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.origins}") List<String> allowedOrigins) {
+
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(allowedOrigins);                                       // quem pode chamar
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));   // quais métodos
+        config.setAllowedHeaders(List.of("*"));                                         // quais cabeçalhos (inclui Authorization)
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);                                // vale pra todas as rotas
+        return source;
     }
 }
