@@ -1,4 +1,4 @@
-package portfolio.fintrack.service;
+package portfolio.fintrack.service.auth;
 
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;

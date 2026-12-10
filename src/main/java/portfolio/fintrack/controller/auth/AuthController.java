@@ -1,4 +1,4 @@
-package portfolio.fintrack.controller;
+package portfolio.fintrack.controller.auth;
 
 
 import jakarta.validation.Valid;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import portfolio.fintrack.dto.auth.AuthResponse;
 import portfolio.fintrack.dto.auth.LoginRequest;
 import portfolio.fintrack.dto.auth.RegisterRequest;
-import portfolio.fintrack.service.AuthService;
+import portfolio.fintrack.service.auth.AuthService;
 
 @RestController
 @RequestMapping("api/auth")
