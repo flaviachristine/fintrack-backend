@@ -5,6 +5,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import portfolio.fintrack.entity.User;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 import portfolio.fintrack.repository.UserRepository;
 
 @Service
@@ -16,7 +17,7 @@ public class AuthenticatedUserService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + email));
 
         return user;
     }

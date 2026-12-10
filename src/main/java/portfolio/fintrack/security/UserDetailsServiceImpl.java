@@ -6,6 +6,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import portfolio.fintrack.entity.User;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 import portfolio.fintrack.repository.UserRepository;
 
 @Service                    // registra no Spring
@@ -16,11 +17,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     // O Spring chama de "username", mas no nosso app o login é o e-mail
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) throws ResourceNotFoundException {
 
         // Busca no banco; se não achar, lança a exceção que o Spring Security espera
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + email));
 
         // Converte a SUA entidade User no UserDetails do Spring.
         // Nome completo porque a nossa entidade também se chama User.

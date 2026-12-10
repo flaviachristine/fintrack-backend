@@ -8,6 +8,8 @@ import portfolio.fintrack.dto.category.CategoryRequest;
 import portfolio.fintrack.dto.category.CategoryResponse;
 import portfolio.fintrack.entity.Category;
 import portfolio.fintrack.entity.User;
+import portfolio.fintrack.exception.BusinessException;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 import portfolio.fintrack.repository.CategoryRepository;
 import portfolio.fintrack.repository.TransactionRepository;
 import portfolio.fintrack.service.auth.AuthenticatedUserService;
@@ -30,7 +32,7 @@ public class CategoryService {
         User user = authenticatedUserService.getCurrentUser();
 
         return categoryRepository.findByIdAndUserId(id, user.getId())
-                .orElseThrow(() -> new UsernameNotFoundException("Categoria não encontrada: " + user));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada: " + user));
     }
 
     public List<CategoryResponse> findAll(){
@@ -69,7 +71,7 @@ public class CategoryService {
         Category category = findOwnedCategory(id);
 
         if(transactionRepository.existsByCategoryId(id)){
-            throw new IllegalArgumentException("Categoria possui transações");
+            throw new BusinessException("Categoria possui transações");
         }
 
         categoryRepository.delete(category);

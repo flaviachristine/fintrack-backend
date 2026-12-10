@@ -14,6 +14,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 
 import java.io.IOException;
 
@@ -58,7 +59,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {   // roda uma única v
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
-        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+        } catch (JwtException | ResourceNotFoundException | UsernameNotFoundException e) {
             // Token falso, vencido, malformado ou usuário apagado → segue sem autenticar (vira 401)
         }
 

@@ -11,6 +11,8 @@ import portfolio.fintrack.entity.Category;
 import portfolio.fintrack.entity.Transaction;
 import portfolio.fintrack.entity.TransactionType;
 import portfolio.fintrack.entity.User;
+import portfolio.fintrack.exception.BusinessException;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 import portfolio.fintrack.repository.CategoryRepository;
 import portfolio.fintrack.repository.TransactionRepository;
 import portfolio.fintrack.service.auth.AuthenticatedUserService;
@@ -34,7 +36,7 @@ public class TransactionService {
         User user = authenticatedUserService.getCurrentUser();
 
         return transactionRepository.findByIdAndUserId(id, user.getId())
-                .orElseThrow(() -> new UsernameNotFoundException("Transação não encontrada: " + user));
+                .orElseThrow(() -> new ResourceNotFoundException("Transação não encontrada: " + user));
     }
 
     @Transactional
@@ -51,10 +53,10 @@ public class TransactionService {
         User user = authenticatedUserService.getCurrentUser();
 
         Category category = categoryRepository.findByIdAndUserId(categoryId, user.getId())
-                .orElseThrow(() -> new UsernameNotFoundException("Categoria nao encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoria nao encontrada"));
 
         if(category.getType() != type){
-            throw new IllegalArgumentException("Tipo de transação nao corresponde ao tipo da categoria");
+            throw new BusinessException("Tipo de transação nao corresponde ao tipo da categoria");
         }
         return category;
     }

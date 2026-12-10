@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -48,7 +49,7 @@ public class JwtService {
             Claims claims = parseClaims(token);
             return claims.getSubject().equals(email)
                     && claims.getExpiration().after(new Date());
-        } catch (JwtException | IllegalArgumentException e) {
+        } catch (JwtException | ResourceNotFoundException e) {
             return false;
         }
     }

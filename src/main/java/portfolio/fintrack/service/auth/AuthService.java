@@ -12,6 +12,7 @@ import portfolio.fintrack.dto.auth.RegisterRequest;
 import portfolio.fintrack.entity.Category;
 import portfolio.fintrack.entity.TransactionType;
 import portfolio.fintrack.entity.User;
+import portfolio.fintrack.exception.BusinessException;
 import portfolio.fintrack.repository.CategoryRepository;
 import portfolio.fintrack.repository.UserRepository;
 import portfolio.fintrack.security.JwtService;
@@ -31,7 +32,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request){
         if(userRepository.existsByEmail(request.email())){
-            throw new IllegalArgumentException("Email ja cadastrado");
+            throw new BusinessException("Email ja cadastrado");
         }
         User user = new User();
         user.setName(request.name());
