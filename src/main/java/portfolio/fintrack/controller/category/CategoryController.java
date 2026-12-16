@@ -21,7 +21,7 @@ public class CategoryController {
         return service.findAll();
     }
 
-    @PostMapping("create-category")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse create(@Valid @RequestBody CategoryRequest request){
         return service.create(request);

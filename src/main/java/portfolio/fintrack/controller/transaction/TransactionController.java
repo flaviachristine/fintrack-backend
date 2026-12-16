@@ -25,7 +25,7 @@ public class TransactionController {
         return transactionService.findAll(month);
     }
 
-    @PostMapping("create-transaction")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TransactionResponse create(@Valid @RequestBody TransactionRequest request){
         return transactionService.create(request);

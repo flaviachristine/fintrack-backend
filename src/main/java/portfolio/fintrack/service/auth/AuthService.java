@@ -13,6 +13,7 @@ import portfolio.fintrack.entity.Category;
 import portfolio.fintrack.entity.TransactionType;
 import portfolio.fintrack.entity.User;
 import portfolio.fintrack.exception.BusinessException;
+import portfolio.fintrack.exception.ResourceNotFoundException;
 import portfolio.fintrack.repository.CategoryRepository;
 import portfolio.fintrack.repository.UserRepository;
 import portfolio.fintrack.security.JwtService;
@@ -48,13 +49,20 @@ public class AuthService {
                 createCategory("Mesada", TransactionType.INCOME, "#D119AE", savedUser)
                 ));
 
-        return new AuthResponse(jwtService.generateToken(savedUser.getEmail()));
+        String token = jwtService.generateToken(savedUser.getEmail());
+
+        return new AuthResponse(savedUser.getName(), savedUser.getEmail(), token);
     }
 
     public AuthResponse login(LoginRequest request){
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.email(), request.password()));
 
-        return new AuthResponse(jwtService.generateToken(request.email()));
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
+
+        String token = jwtService.generateToken(user.getEmail());
+
+        return new AuthResponse(user.getName(), user.getEmail(), token);
     }
 
     private Category createCategory(String name, TransactionType type, String color, User user) {

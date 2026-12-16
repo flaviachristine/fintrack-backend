@@ -24,7 +24,7 @@ public class SummaryController {
         return service.getSummary(month);
     }
 
-    @GetMapping("/by-category")
+    @GetMapping("/categories")
     public List<CategorySummaryResponse> getByCategory(@RequestParam YearMonth month){
         return service.getByCategory(month);
     }
